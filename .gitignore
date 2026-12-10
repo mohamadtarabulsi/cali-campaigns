@@ -5,3 +5,7 @@ __pycache__/
 *.key
 *.pem
 *.sqlite3*
+
+# Keep real audience lists and exports out of git.
+*.csv
+private/
