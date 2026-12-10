@@ -19,7 +19,10 @@ from urllib.parse import urlparse
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent
-load_dotenv(ROOT / ".env")
+env_file = ROOT / ".env"
+if env_file.is_file() and env_file.stat().st_mode & 0o044:
+    print("Warning: .env is readable by other users. Run: chmod 600 .env", file=sys.stderr, flush=True)
+load_dotenv(env_file)
 disk_root = os.environ.get("CAMPAIGN_DISK_ROOT")
 imports_dir = os.environ.get("CAMPAIGN_IMPORTS_DIR")
 DEMO = not (imports_dir or disk_root)
@@ -27,7 +30,7 @@ IMPORTS = (
     Path(imports_dir).expanduser() if imports_dir else
     Path(disk_root) / "audience-imports" if disk_root else ROOT / "demo"
 )
-BRAND = (os.getenv("CAMPAIGN_BRAND") or "Example Store").strip() if not DEMO else "Example Store"
+BRAND = ((os.getenv("CAMPAIGN_BRAND") or "").strip() or "Example Store") if not DEMO else "Example Store"
 STATE = ROOT / ("demo-state" if DEMO else "private")
 HOST, PORT = "127.0.0.1", 8768
 TOKEN = secrets.token_urlsafe(32)
@@ -83,7 +86,7 @@ def valid_e164(phone: str) -> bool:
 
 
 def identifies_brand(text: str) -> bool:
-    return BRAND.casefold() in text.casefold()
+    return bool(BRAND.strip()) and BRAND.casefold() in text.casefold()
 
 
 def has_stop_instruction(text: str) -> bool:
@@ -145,7 +148,7 @@ def db():
 
 def context():
     from connection import status
-    from bird_api import SENDER
+    from bird_api import ORGANIZATION, SENDER
     from campaigns import Store, live_enabled
     groups = []
     for key, item in AUDIENCES.items():
@@ -159,7 +162,7 @@ def context():
     readiness={'api_test_passed':test.get('simulation_expected_statuses_match') is True and test.get('state')=='completed','test_messages':test.get('send_count',0),'observed_test_cost_usd':test.get('observed_cost_usd','0')}
     campaigns=Store().list()
     readiness['customer_messages_submitted']=sum(c['send_count'] for c in campaigns if not c.get('sandbox_test'))
-    return {"mode":MODE,"sender": SENDER if not DEMO else "Demo sender", "brand": BRAND, "connection": status(), "sending_enabled": live_enabled(), "audiences": groups, "drafts": drafts, "campaigns":campaigns, "last_preflight":json.loads(last.read_text()) if last.exists() else None, "readiness":readiness}
+    return {"mode":MODE,"sender": SENDER if not DEMO else "Demo sender", "brand": BRAND, "bird_organization": "" if DEMO else ORGANIZATION, "connection": status(), "sending_enabled": live_enabled(), "audiences": groups, "drafts": drafts, "campaigns":campaigns, "last_preflight":json.loads(last.read_text()) if last.exists() else None, "readiness":readiness}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -249,7 +252,10 @@ class Handler(BaseHTTPRequestHandler):
                 campaign_id,action=parts[3:]
                 store=Store()
                 if action=='approve':
-                    data['approval_reference'] = 'Confirmed in the local launch review'
+                    data['approval_reference'] = (
+                        'Confirmed using the shared team login'
+                        if MODE == 'hosted' else 'Confirmed in the local launch review'
+                    )
                     return self.reply(200,store.approve(campaign_id,data))
                 if action=='report':
                     return self.reply(200,store.report(campaign_id))

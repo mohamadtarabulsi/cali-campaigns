@@ -14,8 +14,17 @@ STATE = app.STATE
 
 def load_config():
     key = os.getenv('BIRD_API_KEY')
-    if app.DEMO or not key or not app.valid_e164(SENDER):
-        raise FileNotFoundError('Bird connection settings are unavailable.')
+    if app.DEMO:
+        raise FileNotFoundError('The offline demo does not connect to Bird.')
+    problems = []
+    if not key:
+        problems.append('BIRD_API_KEY is not set.')
+    if not SENDER:
+        problems.append('BIRD_SENDER is not set.')
+    elif not app.valid_e164(SENDER):
+        problems.append('BIRD_SENDER must be in E.164 format: + and country code, no spaces.')
+    if problems:
+        raise FileNotFoundError(' '.join(problems))
     return {
         'api_key': key,
         'allow_read_only_connection': True,
@@ -33,8 +42,8 @@ def status():
 def check():
     try:
         config = load_config()
-    except FileNotFoundError:
-        return {'status': 'Not connected', 'sending_enabled': False}
+    except FileNotFoundError as exc:
+        return {'status': 'Not connected', 'reason': str(exc), 'sending_enabled': False}
     if config.get('allow_read_only_connection') is not True:
         raise ValueError('Only the approved read-only connection is available.')
     client = client_from_config()

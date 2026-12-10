@@ -18,3 +18,25 @@ services:
         value: /var/data
       - key: CAMPAIGN_PASSWORD
         generateValue: true
+      - key: CAMPAIGN_PUBLIC_HOST
+        sync: false
+      - key: CAMPAIGN_BRAND
+        sync: false
+      - key: CAMPAIGN_SEND_ENABLED
+        value: "false"
+      - key: BIRD_API_KEY
+        sync: false
+      - key: BIRD_SENDER
+        sync: false
+      - key: BIRD_WORKSPACE_ID
+        sync: false
+      - key: BIRD_ORGANIZATION_ID
+        sync: false
+      - key: BIRD_CANDIDATE_AUDIENCE_ID
+        sync: false
+      - key: BIRD_REVIEW_AUDIENCE_ID
+        sync: false
+      - key: BIRD_HISTORY_AUDIENCE_ID
+        sync: false
+      - key: BIRD_FORMAT_AUDIENCE_ID
+        sync: false

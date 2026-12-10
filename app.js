@@ -65,6 +65,7 @@ function renderCampaigns(campaigns){
     if(c.sandbox_test){detail.append(node('p','Controlled API simulations only: +15005550006 (delivery), +15005550002 (unreachable) and +15005550009 (opt-out). Bird synthesizes the results; no carrier or real phone is contacted. Normal per-segment charges apply. This test has its own approval and never enables customer sending.','hint'));}
     if(c.state==='ready'&&!c.sandbox_test){
       const permission=checkRow('I confirm current SMS marketing permission for the reviewed recipients.'),message=checkRow('I approve this exact message and timing.'),cost=checkRow('I approve real paid SMS charges using this budget and cost allowance; actual Bird fees can vary.'),wallet=checkRow('I have sufficient Bird credit to fund this broadcast.');detail.append(permission.label,message.label,cost.label,wallet.label);
+      if(currentContext.mode!=='demo'&&currentContext.bird_organization){const funding=node('a','Check or add Bird credit');funding.href=`https://bird.com/dashboard/o/${encodeURIComponent(currentContext.bird_organization)}/billing/overview`;funding.target='_blank';funding.rel='noopener noreferrer';funding.className='funding-link';detail.append(funding);}
       let history;if(c.consent_review_required){history=checkRow(`I reviewed the ${format(c.consent_review_required)} flagged source-history records and confirmed newer opt-in permission.`);detail.append(history.label);}
       let partial;if(!c.budget_covers_selected){partial=checkRow('I approve a partial broadcast that stops when the planning allowance is used.');detail.append(partial.label);}
       const input=node('input');input.type='text';input.placeholder='Type SEND to confirm';input.setAttribute('aria-label','Type SEND to confirm release');detail.append(input);
@@ -95,7 +96,10 @@ async function init(){
   $('sender-label').textContent = currentContext.sender || 'No sender configured';
   $('message').placeholder = currentContext.brand + ': Your campaign message. Reply STOP to opt out.';
   $('check-connection').hidden = currentContext.mode === 'demo';
-  if (currentContext.mode === 'hosted') $('runtime-note').textContent = 'The background worker keeps scheduled campaigns running after you close this tab.';
+  if (currentContext.mode === 'hosted') {
+    $('runtime-note').textContent = 'The background worker keeps scheduled campaigns running after you close this tab.';
+    $('draft-location').textContent = 'Shared drafts';
+  }
   if (currentContext.mode === 'demo') $('check-audience').textContent = 'Review sample audience';
   $('app-mode').textContent=currentContext.mode==='demo'?'OFFLINE DEMO':currentContext.sending_enabled?'Ready · approval required':'Sending disabled';
   for(const item of currentContext.audiences){const row=node('div',undefined,'audience'),check=node('input');check.type='checkbox';check.name='audience';check.value=item.key;check.id='audience-'+item.key;check.checked=currentContext.last_preflight?currentContext.last_preflight.audiences.includes(item.key):item.key==='candidates';const label=node('label');label.htmlFor=check.id;label.append(node('strong',item.name),node('small',item.note));row.append(check,label,node('span',format(item.records),'count'));$('audiences').append(row);check.addEventListener('change',()=>{renderSnapshot(currentContext.last_preflight);preview();});}
@@ -104,7 +108,7 @@ async function init(){
 }
 $('message').addEventListener('input',()=>{$('bubble').textContent=$('message').value||'Your message will appear here.';clearTimeout(previewTimer);previewTimer=setTimeout(preview,200);});
 $('save').addEventListener('click',async()=>{try{await api('/api/drafts',payload());feedback('Draft saved. No messages sent or scheduled.');currentContext=await api('/api/context');renderDrafts(currentContext.drafts);}catch(e){feedback(e.message,true);}});
-$('check-connection').addEventListener('click',async()=>{const button=$('check-connection');button.disabled=true;button.textContent='Checking…';try{renderConnection(await api('/api/check-connection',{}));feedback('Read-only Bird connection verified. No messages sent.');}catch(e){feedback(e.message,true);}finally{button.disabled=false;button.textContent='Check connection';}});
+$('check-connection').addEventListener('click',async()=>{const button=$('check-connection');button.disabled=true;button.textContent='Checking…';try{const result=await api('/api/check-connection',{});renderConnection(result);if(result.status.startsWith('Connected'))feedback('Read-only Bird connection verified. No messages sent.');else feedback(`${result.status}. ${result.reason||''}`.trim(),true);}catch(e){feedback(e.message,true);}finally{button.disabled=false;button.textContent='Check connection';}});
 $('check-audience').addEventListener('click',async()=>{try{$('check-audience').disabled=true;await api('/api/preflight',{audiences:selectedAudiences()});await pollAudience();}catch(e){$('check-audience').disabled=false;feedback(e.message,true);}});
 $('send').addEventListener('click',async()=>{try{if(!currentSnapshot)throw new Error('Run the audience check for your selected groups first.');await api('/api/campaigns',payload());renderCampaigns(await api('/api/campaigns'));feedback('Launch review prepared. No messages sent or scheduled.');}catch(e){feedback(e.message,true);}});
 $('use-all').addEventListener('click',()=>{if(currentSnapshot){$('recipient-limit').value=currentSnapshot.counts.us_not_blocked||1;feedback('Recipient limit set to all checked U.S. numbers. Review the history flags and budget before approval.');}});

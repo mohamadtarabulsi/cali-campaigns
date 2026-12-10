@@ -104,7 +104,7 @@ class BirdClient:
     def audience_contacts(self, audience_id):
         if not audience_id.startswith("adn_") or not audience_id.replace("_", "").isalnum():
             raise ValueError("Invalid audience identifier.")
-        return list(self.pages(f"/v1/audiences/{audience_id}/contacts"))
+        return self.pages(f"/v1/audiences/{audience_id}/contacts")
 
     def blocked_numbers(self):
         blocked = set()
