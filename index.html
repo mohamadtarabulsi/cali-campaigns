@@ -1,37 +1,17 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cali Campaigns</title>
-  <link rel="stylesheet" href="/style.css">
-  <script defer src="/app.js"></script>
-</head>
-<body>
-  <header>Cali Campaigns</header>
-  <main>
-    <h1>Plan an SMS campaign</h1>
-    <p>Draft your message and estimate its segment count and cost for a sample audience.</p>
-    <div class="workspace">
-      <form id="campaign">
-        <label for="name">Draft name</label>
-        <input id="name" placeholder="Seasonal launch" maxlength="100">
-        <label for="message">Message</label>
-        <textarea id="message" rows="6" maxlength="2000" required>Example Store: Our seasonal collection is here. Reply STOP to opt out.</textarea>
-        <label for="recipients">Sample audience size</label>
-        <input id="recipients" type="number" min="1" max="100000" value="10" required>
-        <label for="rate">Estimated cost per segment ($)</label>
-        <input id="rate" type="number" min="0" max="10" step="0.0001" value="0.01" required>
-        <div class="actions"><button type="submit">Preview</button><button id="save" type="button">Save draft</button></div>
-      </form>
-      <section aria-label="Preview" class="results">
-        <h2>Message preview</h2>
-        <p id="bubble" class="bubble"></p>
-        <dl id="result"></dl>
-        <p id="status" role="status"></p>
-      </section>
-    </div>
-    <section><h2>Saved drafts</h2><ul id="drafts"></ul></section>
-  </main>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cali Campaigns</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body><header><a class="brand" href="/">CALI<span>CAMPAIGNS</span></a><div id="app-mode" class="status"><i></i> Checking connection</div></header>
+<main><div class="intro"><div><p class="eyebrow">SMS MARKETING</p><h1>A direct line to your customers.</h1><p>Draft a message and review its audience and cost.</p></div><div class="sender"><span>YOUR SENDER</span><strong id="sender-label">Demo sender</strong><small>Bird SMS</small></div></div>
+<div class="connection"><div><strong id="connection-title">Bird connection has not been checked.</strong><span id="connection-detail">You can preview and save drafts here. No customer messages can be sent.</span></div><button id="check-connection">Check connection</button></div>
+<p id="api-readiness" class="api-readiness"></p>
+<div class="workspace"><section class="editor"><div class="section-top"><h2>New campaign</h2><span>Draft</span></div>
+<label for="name">Campaign name</label><input id="name" maxlength="100" placeholder="e.g. Seasonal launch">
+<label>Audience</label><div id="audiences" class="audiences"></div><p class="hint">Imported file counts are shown above. Run the live check to read current Bird members, remove active opt-outs and validate U.S. numbers.</p><div class="actions"><button id="check-audience">Check selected audience</button><button id="use-all" disabled>Use all checked U.S. numbers</button></div><div id="audience-result" class="audience-result" role="status"></div>
+<label for="message">Your message</label><textarea id="message" rows="6" placeholder="Example Store: Your campaign message. Reply STOP to opt out."></textarea><div class="message-meta"><span id="chars">0 characters</span><span id="encoding">GSM-7 · 0 segments</span></div>
+<details class="launch-settings"><summary>Launch settings</summary><div class="settings-grid"><div><label for="budget">Campaign budget allowance ($)</label><input id="budget" type="number" min="0.01" step="0.01" placeholder="Set before launch review"></div><div><label for="recipient-limit">Maximum recipients</label><input id="recipient-limit" type="number" min="1" max="50000" value="100"></div><div><label for="pilot-limit">Pilot size</label><input id="pilot-limit" type="number" min="1" max="100" value="25"></div><div><label for="start-central">Start date/time · Central</label><input id="start-central" type="datetime-local"></div><div><label for="cost-allowance">Cost allowance per segment ($)</label><input id="cost-allowance" type="number" min="0.0001" step="0.0001" value="0.01"></div></div><p class="hint">The per-segment allowance is a planning estimate. Actual fees can vary. The worker reserves this amount for released segments and stops further release if observed charges exceed it. Customer sends run 2–5 p.m. Central, pause after the pilot, and expire after seven days. <span id="runtime-note">Keep the local app running for scheduled work.</span></p></details>
+<div class="actions"><button id="save" class="primary">Save draft</button><button id="send">Prepare launch review</button></div><p id="feedback" role="status" class="feedback">No campaign is scheduled.</p></section>
+<aside><section class="preview"><p class="eyebrow">MESSAGE PREVIEW</p><div class="phone"><div class="phone-header"><span>SMS</span><strong id="preview-brand">Example Store</strong><small>SMS</small></div><div class="bubble" id="bubble">Your message will appear here.</div><div class="preview-footer">Text message · preview only</div></div></section>
+<section class="review"><h2>Launch review</h2><dl><div><dt>Selected source records</dt><dd id="records">—</dd></div><div><dt>Unique formatted source numbers</dt><dd id="unique">—</dd></div><div><dt>Segments per message</dt><dd id="segments">0</dd></div><div><dt>Usable U.S. numbers, unblocked</dt><dd id="live-eligible" class="pending">Not checked</dd></div><div><dt>Source-history review flags</dt><dd id="consent-review" class="pending">Not checked</dd></div><div><dt>Final cost</dt><dd class="pending">Not quoted</dd></div></dl><p>Audience counts do not establish current consent or guarantee delivery. Current opt-outs are checked again before every group is released.</p><div id="issues" class="issues"></div></section></aside></div>
+<section class="saved"><div class="section-top"><h2>Campaigns &amp; delivery</h2><span id="campaign-mode">Every broadcast requires your final approval</span></div><div id="campaigns" class="campaign-list">No launch reviews yet.</div></section>
+<section class="saved"><div class="section-top"><h2>Saved drafts</h2><span id="draft-location">Local drafts</span></div><div id="drafts" class="draft-list">No drafts yet.</div></section>
+<footer>Private campaign dashboard. Contact numbers and API credentials are not displayed.</footer></main></body></html>

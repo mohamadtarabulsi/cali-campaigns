@@ -1,40 +1,32 @@
 # Cali Campaigns
 
-Draft an SMS, estimate its segment count and cost, and send a saved draft to your subscribed audience using your own Bird account.
+Cali is a browser-based SMS campaign dashboard. Compose and save drafts, review imported audiences, check Bird suppression and consent flags, approve a release, and track a scheduled pilot through delivery. The worker reserves budget by segment, submits idempotent batches, pauses after the pilot for review, and records delivery and costs. The dashboard includes pause, resume, cancel, and reconciliation controls.
 
-## Draft a message
+## Run locally
 
-Use Python 3.11 or newer. Run `python3 app.py`, open <http://127.0.0.1:8768>, and save a draft. The planner runs locally without a Bird key.
-
-## Preview the campaign
+The campaign worker uses a filesystem lock. Use Python 3.11 or newer on macOS or Linux.
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python send_campaign.py --list-drafts
-python send_campaign.py --draft-id YOUR_DRAFT_ID --audience /path/to/audience.csv
+cp .env.example .env
+python app.py
 ```
 
-Provide a current CSV export with `phone,status` columns. Phone numbers must be in E.164 format. Use `subscribed` only where the recipient explicitly opted in to this sender’s marketing texts. All other statuses are excluded, including contradictory duplicates. Include STOP opt-out instructions in the draft and keep the audience list current. The preview uses the saved per-segment rate and makes no API calls.
+Open <http://127.0.0.1:8768>. The default mode loads fictional audiences. You can prepare a draft, run the audience review, and build a launch review. Sending is disabled in this mode.
 
-## Send through Bird
+## Connect your own Bird account
 
-Use a [Bird](https://bird.com/docs/guides/sms/sending-sms) regional key that can send SMS and read sender suppressions, and a registered two-way SMS sender that handles STOP replies. Store the key in your shell environment.
+1. Start with `CAMPAIGN_SEND_ENABLED=false`. In `.env`, set `CAMPAIGN_BRAND`, `BIRD_SENDER` to your registered two-way sender in E.164, and `BIRD_API_KEY` to your regional Bird key. Set the workspace and organization IDs if your key needs those routing headers.
+2. Set `CAMPAIGN_IMPORTS_DIR` to a private folder outside the repository. Configure at least one Bird audience and provide the matching CSV with a `phone_number` column. `BIRD_CANDIDATE_AUDIENCE_ID` uses `candidates.csv`, `BIRD_REVIEW_AUDIENCE_ID` uses `consent-review.csv`, `BIRD_HISTORY_AUDIENCE_ID` uses `history-review.csv`, and `BIRD_FORMAT_AUDIENCE_ID` uses `format-review.csv`. Only configured groups appear.
+3. Include a `source-audit.csv` with `phone_number,category` to document source consent. Use `subscribed_candidate` for affirmative marketing consent. The preflight flags other or unknown categories for review and filters provider suppressions and ineligible numbers. Keep the export current and honor opt-outs.
+4. Use **Check connection** and **Check audience** in the dashboard to confirm the setup. When ready for paid sending, set `CAMPAIGN_SEND_ENABLED=true` and restart. A release still requires an explicit approval of the message, audience, timing, and cost allowance in the dashboard.
 
-```sh
-export BIRD_API_KEY='your-regional-key'
-export BIRD_SMS_FROM='your-registered-number-in-E.164'
-python send_campaign.py --draft-id YOUR_DRAFT_ID --audience /path/to/audience.csv \
-  --campaign-id YOUR_STABLE_CAMPAIGN_ID --max-recipients YOUR_APPROVED_COUNT --send
-```
+The customer workflow keeps the original Central Time release window and pilot review. The budget reserves your per-segment allowance and checks observed charges before sending more. Bird acceptance is an intermediate status. Check the delivery report for final status and charges.
 
-The CLI checks Bird’s sender suppressions before submitting and reports how many messages Bird accepted. Confirm delivery in the Bird dashboard. Charges depend on the carrier and number of segments, so the local estimate can differ from the final bill.
+For hosted operation, `hosted.py` and `render.yaml` provide a single worker behind an HTTPS proxy. Mount persistent storage at `CAMPAIGN_DISK_ROOT`, supply your own `CAMPAIGN_PUBLIC_HOST` or Render hostname, and set a generated `CAMPAIGN_PASSWORD`. The hosted username is `operator`. The default hosted import folder is `audience-imports` on that disk. Set secrets in the hosting environment.
 
-Keep the same campaign ID for a retry of the same audience and draft. The local dispatch ledger skips confirmed batches. A batch with an uncertain submission outcome blocks another send under that ID. Check Bird before sending to any recipients whose delivery status is unclear.
-
-The app stores drafts and dispatch history in local SQLite files. Keep those files and audience exports on your machine.
-
-[Bird SMS guide](https://bird.com/docs/guides/sms/sending-sms) · [Sender suppressions](https://bird.com/docs/api/reference/list-sms-suppressions)
+[Bird SMS guide](https://bird.com/docs/guides/sms/sending-sms) · [Bird suppressions](https://bird.com/docs/api/reference/list-sms-suppressions)
 
 MIT licensed.

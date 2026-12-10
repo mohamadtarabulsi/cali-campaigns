@@ -1,11 +1,17 @@
-.venv/
+private/
+demo-state/
+imports/
 __pycache__/
+.venv/
 .env
 .env.*
 *.key
 *.pem
-*.sqlite3*
+*.sqlite*
+*.db
+.DS_Store
 
-# Keep real audience lists and exports out of git.
+!.env.example
 *.csv
-private/
+!demo/*.csv
+*.jsonl

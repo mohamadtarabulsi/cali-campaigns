@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: cali-campaigns
+    runtime: python
+    region: oregon
+    plan: 0.5c-512mb
+    numInstances: 1
+    autoDeployTrigger: "off"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python hosted.py
+    healthCheckPath: /healthz
+    disk:
+      name: campaign-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: CAMPAIGN_DISK_ROOT
+        value: /var/data
+      - key: CAMPAIGN_PASSWORD
+        generateValue: true
