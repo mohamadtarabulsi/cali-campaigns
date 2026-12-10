@@ -12,11 +12,18 @@ _The dashboard in offline demo mode. All contacts and messages shown are fiction
 
 ## Results
 
-- Built and used at Cali Jewelers / Cali Grillz, a 14-person jewelry company.
-- Ran live campaigns to 19,000+ contacts.
-- Saved about $800 per campaign.
-- Owner approval is required before every send.
-- I trained the owner and 6 store staff on it.
+Cali Campaigns runs in production at Cali Jewelers / Cali Grillz, a 14-person jewelry company with stores in Houston and Hayward, California. It is hosted on Render and sends through the Bird API.
+
+| Per 19,000-contact campaign | Cali Campaigns on Bird | Podium (quote) |
+|---|---|---|
+| Cost | about $250 | about $2,000 |
+| Billing | pay as you go | annual contract |
+
+- Live campaigns have reached 19,000+ contacts.
+- Each campaign costs about $1,750 less than Podium, the company's client messaging platform, quoted for the same send: roughly one-eighth of the cost, with no annual contract.
+- I trained the owner and six store employees to use it.
+
+_Costs are approximate. The Bird figure is what the company paid per send; the Podium figure is Podium's quote for the same send._
 
 ## What it does
 
